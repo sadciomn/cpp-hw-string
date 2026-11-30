@@ -60,15 +60,65 @@ std::ostream& operator<<(std::ostream& os, const String& str)
     return os;
 }
 
+String& String::operator+=(const String& other)
+{
+    // "abc+ab" capacity 6;  other "ab" size 2
+    if (other.size_ == 1)
+    {
+        PushBack(other.data_[0]);
+        return *this;
+    }
+    if ((capacity_ - size_) - other.size_ > 0)
+    {
+        std::memcpy(data_ + size_, other.data_, other.size_);
+        size_ += other.size_;
+        data_[size_] = '\0';
+        return *this;
+    }
+    else
+    {
+        char* tmp_data = new char[capacity_ + 1];
+        std::memcpy(tmp_data, data_, size_ + 1);
+        (capacity_ == 0) ? capacity_ = 16 : capacity_ *= 2;
+        delete[] this->data_;
+        data_ = new char[capacity_ + 1];
+        std::strcpy(this->data_, tmp_data);
+        data_[size_] = c;
+        data_[size_ + 1] = '\0';
+        ++size_;
+    }
+};
+
 void String::PushBack(char c)
 {
     if (capacity_ > size_)
     {
         data_[size_] = c;
+        data_[size_ + 1] = '\0';
         ++size_;
-        data_[size_] = '\0';
+    }
+    else
+    {
+        char* tmp_data = new char[capacity_ + 1];
+        std::memcpy(tmp_data, data_, size_ + 1);
+        (capacity_ == 0) ? capacity_ = 16 : capacity_ *= 2;
+        delete[] this->data_;
+        data_ = new char[capacity_ + 1];
+        std::strcpy(this->data_, tmp_data);
+        data_[size_] = c;
+        data_[size_ + 1] = '\0';
+        ++size_;
     }
 }
+
+void String::PopBack()
+{
+    data_[size_ - 1] = '\0';
+    --size_;
+}
+
+char& String::Front() const { return data_[0]; }
+char& String::Back() const { return data_[size_ - 1]; }
 
 // char* String::Data() const
 // {

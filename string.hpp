@@ -6,7 +6,7 @@
 class String
 {
   private:
-    char* data_;
+    char* data_ = nullptr;
     size_t size_ = 0;
     size_t capacity_ = 0;
 
@@ -34,10 +34,16 @@ class String
             return *this;
         }
         size_ = other.size_;
-        strcpy(data_, other.data_);
+        std::strcpy(data_, other.data_);
+        return *this;
     };
+    String& operator+=(const String& other);
 
-    void PushBack(char c) {};
+    void PushBack(char c);
+    void PopBack();
+
+    char& Front() const;
+    char& Back() const;
 
     char* Data() const;
 };
