@@ -37,13 +37,20 @@ class String
         std::strcpy(data_, other.data_);
         return *this;
     };
-    String& operator+=(const String& other);
 
     void PushBack(char c);
     void PopBack();
 
     char& Front() const;
     char& Back() const;
+
+    String& operator+=(const String& other);
+    String& operator+=(char c);
+
+    String operator+(const String& other) const;
+
+    size_t Find(const String& substring) const;
+    size_t Rfind(const String& substring) const;
 
     char* Data() const;
 };

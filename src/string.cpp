@@ -53,27 +53,6 @@ std::ostream& operator<<(std::ostream& os, const String& str)
     return os;
 }
 
-String& String::operator+=(const String& other)
-{
-    if (capacity_ - size_ >=
-        other.size_) // checking if capacity allows us to put letters in
-    {
-        std::memcpy(data_ + size_, other.data_, other.size_);
-        size_ += other.size_;
-        data_[size_] = '\0';
-        return *this;
-    }
-    capacity_ = std::max(capacity_ * 2, size_ + other.size_);
-    char* tmp_data = new char[capacity_ + 1];
-    std::memcpy(tmp_data, data_, size_ + 1);
-    delete[] data_;
-    std::memcpy(tmp_data + size_, other.data_, other.size_);
-    size_ += other.size_;
-    tmp_data[size_] = '\0';
-    data_ = tmp_data;
-    return *this;
-};
-
 void String::PushBack(char c)
 {
     if (capacity_ > size_)
@@ -103,6 +82,62 @@ void String::PopBack()
 
 char& String::Front() const { return data_[0]; }
 char& String::Back() const { return data_[size_ - 1]; }
+
+String& String::operator+=(const String& other)
+{
+    if (capacity_ - size_ >=
+        other.size_) // checking if capacity allows us to put letters in
+    {
+        std::memcpy(data_ + size_, other.data_, other.size_);
+        size_ += other.size_;
+        data_[size_] = '\0';
+        return *this;
+    }
+    capacity_ = std::max(capacity_ * 2, size_ + other.size_);
+    char* tmp_data = new char[capacity_ + 1];
+    std::memcpy(tmp_data, data_, size_ + 1);
+    delete[] data_;
+    std::memcpy(tmp_data + size_, other.data_, other.size_);
+    size_ += other.size_;
+    tmp_data[size_] = '\0';
+    data_ = tmp_data;
+    return *this;
+};
+String& String::operator+=(char c)
+{
+    PushBack(c);
+    return *this;
+};
+
+String String::operator+(const String& other) const
+{
+    String tmp_data = *this;
+    tmp_data += other;
+    return tmp_data;
+};
+
+size_t String::Find(const String& substring) const
+{
+    for (size_t i = 0; i < size_; ++i)
+    {
+        if (std::memcmp(data_ + i, substring.data_, substring.size_) == 0)
+        {
+            return i;
+        }
+    }
+    return Length();
+}
+size_t String::Rfind(const String& substring) const
+{
+    for (size_t i = size_ - substring.size_ + 1; i > 0; --i)
+    {
+        if (std::memcmp(data_ + (i - 1), substring.data_, substring.size_) == 0)
+        {
+            return i - 1;
+        }
+    }
+    return Length();
+};
 
 // char* String::Data() const
 // {
