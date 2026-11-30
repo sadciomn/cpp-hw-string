@@ -1,28 +1,22 @@
 #include "../string.hpp"
+#include <algorithm>
 #include <iostream>
 
 String::String() : data_(new char[1]{'\0'}) {}; // default constructor
 
-String::String(
-    const char* other) // constructor that takes c-string or std::string
+String::String(const char* other)
+    : size_(std::strlen(other)), capacity_(size_),
+      data_(new char[capacity_ +
+                     1]) // constructor that takes c-string or std::string
 {
-    if (other == "")
-    {
-        return;
-    }
-    size_ = std::strlen(other);
-    capacity_ = size_;
-    data_ = new char[capacity_ + 1];
     std::strcpy(data_, other);
 }
 
-String::String(const size_t& n,
-               const char& c) // constructor that takes number and char and then
-                              // creates string with n chars
+String::String(const size_t& n, const char& c)
+    : size_(n), capacity_(n),
+      data_(new char[capacity_ + 1]) // constructor that takes number and char
+                                     // and then creates string with n chars
 {
-    size_ = n;
-    capacity_ = n;
-    data_ = new char[capacity_ + 1];
     for (size_t i = 0; i < size_; ++i)
     {
         data_[i] = c;
@@ -30,12 +24,11 @@ String::String(const size_t& n,
     data_[size_] = '\0';
 }
 
-String::String(const String& other) // constructor that takes other object of
-                                    // the same class String
+String::String(const String& other)
+    : size_(other.size_), capacity_(size_),
+      data_(new char[capacity_ + 1]) // constructor that takes other object of
+                                     // the same class String
 {
-    size_ = other.size_;
-    capacity_ = other.size_;
-    data_ = new char[capacity_ + 1];
     std::strcpy(data_, other.data_);
 }
 
@@ -62,31 +55,23 @@ std::ostream& operator<<(std::ostream& os, const String& str)
 
 String& String::operator+=(const String& other)
 {
-    // "abc+ab" capacity 6;  other "ab" size 2
-    if (other.size_ == 1)
-    {
-        PushBack(other.data_[0]);
-        return *this;
-    }
-    if ((capacity_ - size_) - other.size_ > 0)
+    if (capacity_ - size_ >=
+        other.size_) // checking if capacity allows us to put letters in
     {
         std::memcpy(data_ + size_, other.data_, other.size_);
         size_ += other.size_;
         data_[size_] = '\0';
         return *this;
     }
-    else
-    {
-        char* tmp_data = new char[capacity_ + 1];
-        std::memcpy(tmp_data, data_, size_ + 1);
-        (capacity_ == 0) ? capacity_ = 16 : capacity_ *= 2;
-        delete[] this->data_;
-        data_ = new char[capacity_ + 1];
-        std::strcpy(this->data_, tmp_data);
-        data_[size_] = c;
-        data_[size_ + 1] = '\0';
-        ++size_;
-    }
+    capacity_ = std::max(capacity_ * 2, size_ + other.size_);
+    char* tmp_data = new char[capacity_ + 1];
+    std::memcpy(tmp_data, data_, size_ + 1);
+    delete[] data_;
+    std::memcpy(tmp_data + size_, other.data_, other.size_);
+    size_ += other.size_;
+    tmp_data[size_] = '\0';
+    data_ = tmp_data;
+    return *this;
 };
 
 void String::PushBack(char c)
@@ -99,14 +84,13 @@ void String::PushBack(char c)
     }
     else
     {
+        (capacity_ == 0) ? capacity_ = 16 : capacity_ *= 2;
         char* tmp_data = new char[capacity_ + 1];
         std::memcpy(tmp_data, data_, size_ + 1);
-        (capacity_ == 0) ? capacity_ = 16 : capacity_ *= 2;
-        delete[] this->data_;
-        data_ = new char[capacity_ + 1];
-        std::strcpy(this->data_, tmp_data);
-        data_[size_] = c;
-        data_[size_ + 1] = '\0';
+        delete[] data_;
+        tmp_data[size_] = c;
+        tmp_data[size_ + 1] = '\0';
+        data_ = tmp_data;
         ++size_;
     }
 }
