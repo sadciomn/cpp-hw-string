@@ -240,3 +240,30 @@ std::ostream& operator<<(std::ostream& os, const String& str)
 
     return os;
 }
+
+std::istream& operator>>(std::istream& is, String& str)
+{
+    char c;
+    is >> std::ws;
+
+    if (!is || is.eof())
+    {
+        is.setstate(std::ios::failbit);
+        return is;
+    }
+
+    str.Clear();
+
+    while (is.get(c))
+    {
+        str.PushBack(c);
+
+        int next = is.peek();
+
+        if (next == ' ' || (next >= '\t' && next <= '\r') || next == std::char_traits<char>::eof())
+        {
+            break;
+        }
+    }
+    return is;
+}
