@@ -21,7 +21,8 @@ class String
     size_t Length() const;
     size_t Capacity() const;
 
-    char& operator[](size_t index) const;
+    char& operator[](size_t index);
+    const char& operator[](size_t index) const;
     String& operator=(const String& other)
     {
         if (this->capacity_ < other.capacity_)
@@ -41,8 +42,10 @@ class String
     void PushBack(char c);
     void PopBack();
 
-    char& Front() const;
-    char& Back() const;
+    char& Front();
+    char& Back();
+    const char& Front() const;
+    const char& Back() const;
 
     String& operator+=(const String& other);
     String& operator+=(char c);
