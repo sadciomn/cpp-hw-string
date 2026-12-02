@@ -18,6 +18,8 @@ String::String(const size_t& n, const char& c) : size_(n), capacity_(n), data_(n
     data_[size_] = '\0';
 }
 
+String::String(char c) : String(1, c) {}
+
 String::String(const String& other) : size_(other.size_), capacity_(size_), data_(new char[capacity_ + 1])
 {
     std::memcpy(data_, other.data_, other.size_ + 1);
@@ -144,12 +146,13 @@ String& String::operator+=(char c)
     return *this;
 }
 
-String String::operator+(const String& other) const
+String operator+(const String& lhs, const String& rhs)
 {
-    String tmp_data = *this;
-    tmp_data += other;
+    String new_data = lhs;
 
-    return tmp_data;
+    new_data += rhs;
+
+    return new_data;
 }
 
 

@@ -16,6 +16,7 @@ class String
     String();
     String(const char* other);
     String(const size_t& n, const char& c);
+    String(char c); // For simple realization of addition (if 1st parameter is char, method gonna use this constructor)
     String(const String& other);
     ~String();
 
@@ -80,8 +81,6 @@ class String
 
     String& operator+=(const String& other);
     String& operator+=(char c);
-
-    String operator+(const String& other) const;
 
 
     // Substring operations
