@@ -11,49 +11,78 @@ class String
     char* data_ = nullptr;
 
   public:
+    // Constructors and destructor
+
     String();
     String(const char* other);
     String(const size_t& n, const char& c);
     String(const String& other);
     ~String();
 
-    size_t Size() const;
-    size_t Length() const;
-    size_t Capacity() const;
 
-    char& operator[](size_t index);
-    const char& operator[](size_t index) const;
+    // Assignment operator
+
     String& operator=(const String& other)
     {
         if (this->capacity_ < other.capacity_)
         {
             size_ = other.size_;
             capacity_ = size_;
+
             delete[] data_;
             data_ = new char[other.capacity_ + 1];
+
             strcpy(data_, other.data_);
+
             return *this;
         }
+
         size_ = other.size_;
         std::strcpy(data_, other.data_);
+
         return *this;
-    };
+    }
+
+
+    // Capacity
+
+    size_t Size() const;
+    size_t Length() const;
+    size_t Capacity() const;
+    bool Empty();
+
+
+    // Element access
+
+    char& operator[](size_t index);
+    const char& operator[](size_t index) const;
+
+    char& Front();
+    const char& Front() const;
+
+    char& Back();
+    const char& Back() const;
+
+    char* Data();
+    const char* Data() const;
+
+
+    // Modifiers
 
     void PushBack(char c);
     void PopBack();
 
-    char& Front();
-    char& Back();
-    const char& Front() const;
-    const char& Back() const;
+
+    // Concatenation operators
 
     String& operator+=(const String& other);
     String& operator+=(char c);
 
     String operator+(const String& other) const;
 
+
+    // Substring operations
+
     size_t Find(const String& substring) const;
     size_t Rfind(const String& substring) const;
-
-    char* Data() const;
 };
