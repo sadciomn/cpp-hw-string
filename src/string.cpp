@@ -31,8 +31,24 @@ String::~String() { delete[] data_; }
 size_t String::Size() const { return size_; }
 size_t String::Length() const { return size_; }
 size_t String::Capacity() const { return capacity_; }
-bool String::Empty() { return size_ == 0; }
+bool String::Empty() const { return size_ == 0; }
 
+void String::ShrinkToFit()
+{
+    if (capacity_ == size_)
+    {
+        return;
+    }
+
+    char* new_data = new char[size_ + 1];
+    std::memcpy(new_data, data_, size_ + 1);
+
+    delete[] data_;
+
+    capacity_ = size_;
+
+    data_ = new_data;
+};
 
 // Element access
 
@@ -83,6 +99,12 @@ void String::PopBack()
     data_[size_ - 1] = '\0';
     --size_;
 }
+
+void String::Clear()
+{
+    size_ = 0;
+    data_[0] = '\0';
+};
 
 
 // Concatenation operators
@@ -147,6 +169,8 @@ size_t String::Find(const String& substring) const
             return i;
         }
     }
+
+    return Length();
 }
 
 size_t String::Rfind(const String& substring) const
@@ -164,7 +188,42 @@ size_t String::Rfind(const String& substring) const
             return i - 1;
         }
     }
+
+    return Length();
 }
+
+
+// Comparison operators
+
+bool String::operator==(const String& other) const
+{
+    if (size_ != other.size_)
+    {
+        return false;
+    }
+
+    return std::memcmp(data_, other.data_, size_) == 0;
+}
+
+bool String::operator<(const String& other) const
+{
+    size_t min_size = std::min(size_, other.size_);
+
+    int cmp = std::memcmp(data_, other.data_, min_size);
+
+    if (cmp != 0)
+    {
+        return cmp < 0;
+    }
+
+    return size_ < other.size_;
+}
+
+bool String::operator>(const String& other) const { return other < *this; }
+
+bool String::operator<=(const String& other) const { return !(*this > other); }
+
+bool String::operator>=(const String& other) const { return !(*this < other); }
 
 
 // Stream operators

@@ -49,7 +49,9 @@ class String
     size_t Size() const;
     size_t Length() const;
     size_t Capacity() const;
-    bool Empty();
+    bool Empty() const;
+
+    void ShrinkToFit();
 
 
     // Element access
@@ -71,6 +73,7 @@ class String
 
     void PushBack(char c);
     void PopBack();
+    void Clear();
 
 
     // Concatenation operators
@@ -85,4 +88,13 @@ class String
 
     size_t Find(const String& substring) const;
     size_t Rfind(const String& substring) const;
+
+
+    // Comparison operators
+
+    bool operator==(const String& other) const;
+    bool operator<(const String& other) const;
+    bool operator>(const String& other) const;
+    bool operator<=(const String& other) const;
+    bool operator>=(const String& other) const;
 };
