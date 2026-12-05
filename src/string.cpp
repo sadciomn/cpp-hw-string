@@ -12,7 +12,7 @@ String::String(const char* other) : size_(std::strlen(other)), capacity_(size_),
     std::strcpy(data_, other);
 }
 
-String::String(const size_t& n, const char& c) : size_(n), capacity_(n), data_(new char[capacity_ + 1])
+String::String(const size_t n, const char& c) : size_(n), capacity_(n), data_(new char[capacity_ + 1])
 {
     std::fill(data_, data_ + size_, c);
     data_[size_] = '\0';
@@ -57,11 +57,42 @@ void String::ShrinkToFit()
 char& String::operator[](size_t index) { return data_[index]; }
 const char& String::operator[](size_t index) const { return data_[index]; }
 
-char& String::Front() { return data_[0]; }
-const char& String::Front() const { return data_[0]; }
+char& String::Front()
+{
+    if (size_ == 0)
+    {
+        return data_[0];
+    }
 
-char& String::Back() { return data_[size_ - 1]; }
-const char& String::Back() const { return data_[size_ - 1]; }
+    return data_[0];
+}
+const char& String::Front() const
+{
+    if (size_ == 0)
+    {
+        return data_[0];
+    }
+
+    return data_[0];
+}
+
+char& String::Back()
+{
+    if (size_ == 0)
+    {
+        return data_[0];
+    }
+
+    return data_[size_ - 1];
+}
+const char& String::Back() const
+{
+    if (size_ == 0)
+    {
+        return data_[0];
+    }
+    return data_[size_ - 1];
+}
 
 char* String::Data() { return data_; }
 const char* String::Data() const { return data_; }
@@ -98,6 +129,11 @@ void String::PushBack(char c)
 
 void String::PopBack()
 {
+    if (size_ == 0)
+    {
+        return;
+    }
+
     data_[size_ - 1] = '\0';
     --size_;
 }
@@ -146,17 +182,45 @@ String& String::operator+=(char c)
     return *this;
 }
 
+// str + str
 String operator+(const String& lhs, const String& rhs)
 {
-    String new_data = lhs;
+    String result(lhs);
+    result += rhs;
+    return result;
+}
 
-    new_data += rhs;
+// str + c
+String operator+(const String& lhs, char rhs)
+{
+    String result(lhs);
+    result += rhs;
+    return result;
+}
 
-    return new_data;
+// c + str
+String operator+(char lhs, const String& rhs)
+{
+    String result(lhs);
+    result += rhs;
+    return result;
 }
 
 
 // Substring operations
+
+String String::Substr(size_t start, size_t count) const
+{
+    const size_t length = start < size_ ? std::min(count, size_ - start) : 0;
+    String result(length, '\0');
+
+    if (length != 0)
+    {
+        std::memcpy(result.data_, data_ + start, length);
+    }
+
+    return result;
+}
 
 size_t String::Find(const String& substring) const
 {
@@ -198,35 +262,34 @@ size_t String::Rfind(const String& substring) const
 
 // Comparison operators
 
-bool String::operator==(const String& other) const
+bool operator==(const String& lhs, const String& rhs)
 {
-    if (size_ != other.size_)
+    if (lhs.size_ != rhs.size_)
     {
         return false;
     }
 
-    return std::memcmp(data_, other.data_, size_) == 0;
+    return std::memcmp(lhs.data_, rhs.data_, lhs.size_) == 0;
 }
 
-bool String::operator<(const String& other) const
+bool operator<(const String& lhs, const String& rhs)
 {
-    size_t min_size = std::min(size_, other.size_);
-
-    int cmp = std::memcmp(data_, other.data_, min_size);
+    const size_t min_size = std::min(lhs.size_, rhs.size_);
+    const int cmp = std::memcmp(lhs.data_, rhs.data_, min_size);
 
     if (cmp != 0)
     {
         return cmp < 0;
     }
 
-    return size_ < other.size_;
+    return lhs.size_ < rhs.size_;
 }
 
-bool String::operator>(const String& other) const { return other < *this; }
+bool operator>(const String& lhs, const String& rhs) { return rhs < lhs; }
 
-bool String::operator<=(const String& other) const { return !(*this > other); }
+bool operator<=(const String& lhs, const String& rhs) { return !(rhs < lhs); }
 
-bool String::operator>=(const String& other) const { return !(*this < other); }
+bool operator>=(const String& lhs, const String& rhs) { return !(lhs < rhs); }
 
 
 // Stream operators

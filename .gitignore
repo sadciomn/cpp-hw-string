@@ -2,4 +2,5 @@ src/test.cpp
 src/test
 .vscode/
 build/
-play/main
+build-asan/
+play/

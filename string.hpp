@@ -15,7 +15,7 @@ class String
 
     String();
     String(const char* other);
-    String(const size_t& n, const char& c);
+    String(const size_t n, const char& c);
     String(char c); // For simple realization of addition (if 1st parameter is char, method gonna use this constructor)
     String(const String& other);
     ~String();
@@ -25,6 +25,11 @@ class String
 
     String& operator=(const String& other)
     {
+        if (this == &other)
+        {
+            return *this;
+        }
+
         if (this->capacity_ < other.capacity_)
         {
             size_ = other.size_;
@@ -85,15 +90,17 @@ class String
 
     // Substring operations
 
+    String Substr(size_t start, size_t count) const;
     size_t Find(const String& substring) const;
     size_t Rfind(const String& substring) const;
 
 
     // Comparison operators
 
-    bool operator==(const String& other) const;
-    bool operator<(const String& other) const;
-    bool operator>(const String& other) const;
-    bool operator<=(const String& other) const;
-    bool operator>=(const String& other) const;
+    friend bool operator==(const String& lhs, const String& rhs);
+    friend bool operator<(const String& lhs, const String& rhs);
 };
+
+String operator+(const String& lhs, const String& rhs);
+String operator+(const String& lhs, char rhs);
+String operator+(char lhs, const String& rhs);
