@@ -80,7 +80,7 @@ void String::PushBack(char c)
     else
     {
         size_t new_capacity_;
-        (capacity_ == 0) ? new_capacity_ = 16 : new_capacity_ *= 2;
+        (capacity_ == 0) ? new_capacity_ = 16 : new_capacity_ = capacity_ * 2;
 
         char* tmp_data = new char[new_capacity_ + 1];
         capacity_ = new_capacity_;
